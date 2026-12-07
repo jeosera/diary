@@ -185,7 +185,7 @@ html,body{touch-action:manipulation;overflow-x:hidden}
 .rstat.fit .cal.sm{gap:2px}
 .rstat.fit .cal.sm .cd{width:26px;height:26px;min-height:26px;font-size:13px}
 .rstat.fit .eday{margin-top:6px;padding:6px 10px}
-.rcal{grid-template-columns:repeat(7,1fr) 40px}
+.rcal{grid-template-columns:repeat(7,minmax(0,1fr))}
 .rcal .cd{position:relative;cursor:pointer}
 .rcal .cd.today:not(.on){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .rbd{position:absolute;top:-5px;right:-5px;font-style:normal;font-size:10px;min-width:14px;height:14px;line-height:14px;border-radius:7px;background:var(--ink);color:var(--bg);text-align:center}
@@ -392,6 +392,8 @@ main{padding-bottom:36px}
 header h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
 header .sync{font-size:11px}
 .mch .mt{font-size:13px}.mch .lnk{font-size:11px}
+.rb small{white-space:nowrap}
+.rb{min-width:0}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -758,12 +760,12 @@ var h='<div class="rstat"><div class="mh" style="margin:0 0 8px"><button type="b
 h+='<div class="bar"><i style="width:'+Math.min(100,Math.round(dn.length/READ_GOAL*100))+'%"></i></div>';
 var dc={},dim=new Date(y,mo,0).getDate(),fd=new Date(y,mo-1,1).getDay(),tk=ymd(),selK=($("gDate")&&$("gDate").value)||tk,rows=Math.ceil((fd+dim)/7),r,k;
 B.forEach(function(b){if(b.done&&b.dd)dc[b.dd]=(dc[b.dd]||0)+1});
-h+='<div class="cal sm rcal" style="margin-top:10px">'+DAYS.concat(["주"]).map(function(w){return '<div class="h">'+w+'</div>'}).join("");
+h+='<div class="cal sm rcal" style="margin-top:10px">'+DAYS.map(function(w){return '<div class="h">'+w+'</div>'}).join("");
 for(r=0;r<rows;r++){var sun=r*7-fd+1,ws=0;
   for(k=0;k<7;k++){var dd=new Date(y,mo-1,sun+k),key=dd.getFullYear()+"-"+pad(dd.getMonth()+1)+"-"+pad(dd.getDate()),n=dc[key]||0,dn2=sun+k;ws+=n;
     if(dn2<1||dn2>dim)h+="<div></div>";
     else h+='<button type="button" class="cd'+(n?" on":"")+(key===tk?" today":"")+(key===selK?" sel":"")+'" data-rd="'+key+'" aria-label="'+mo+'월 '+dn2+'일 기록 날짜로 선택'+(n?' ('+n+'권 완독)':"")+'">'+dn2+(n>1?'<em class="rbd">'+n+'</em>':"")+'</button>'}
-  h+='<div class="rwk'+(ws?" on":"")+'">'+(ws?ws+"권":"·")+'</div>'}
+  }
 h+='</div>';
 h+='<div class="chips" style="margin-top:12px"><button type="button" class="chip rt" data-rt="ing" aria-pressed="'+(rtab==="ing")+'">읽고 있는 책 ('+ing.length+')</button><button type="button" class="chip rt" data-rt="done" aria-pressed="'+(rtab==="done")+'">완독한 책 ('+dn.length+')</button></div>';
 if(rtab==="ing")h+=ing.length?'<ul class="list">'+ing.map(function(b){return '<li><button type="button" class="rb grow" data-bt="'+esc(b.t)+'" data-pg="'+b.pg+'">📖 '+esc(b.t)+(b.pg?'<small>'+b.pg+'p까지 읽음</small>':"")+'</button>'+(b.first?'<small class="rd">'+b.first.slice(5).replace("-","/")+'</small>':"")+'<button type="button" class="pill" data-fin2="'+esc(b.t)+'">완독</button><button type="button" class="x" data-dbk="'+(b.id||"x")+'" data-dt="'+(b.t==="(제목 없음)"?"":esc(b.t))+'" aria-label="삭제">🗑️</button></li>'}).join("")+'</ul>':'<p class="empty">읽고 있는 책이 없어요.</p>';
