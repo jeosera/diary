@@ -378,7 +378,9 @@ header #moodBar.mood button{width:30px;height:30px;font-size:18px}
 .mch{gap:4px}.mch .mt{font-size:13.5px;white-space:nowrap}.mch .lnk{font-size:11px;white-space:nowrap;padding:0}
 .mcard{padding-left:12px;padding-right:12px}
 html,body{background:var(--bg)}
-header{padding-top:calc(env(safe-area-inset-top,0px) + 44px);margin-bottom:30px}
+header{position:relative;padding-top:calc(env(safe-area-inset-top,0px) + 12px);margin-bottom:24px;border-bottom:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+header::after{content:"";position:absolute;left:50%;bottom:0;width:100vw;margin-left:-50vw;border-bottom:1px solid #E2E0D5;pointer-events:none}
+body{overflow-x:clip}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:300;pointer-events:none}
 main{padding-bottom:36px}
 .page{padding-top:14px}
