@@ -187,7 +187,8 @@ html,body{touch-action:manipulation;overflow-x:hidden}
 .rstat.fit .eday{margin-top:6px;padding:6px 10px}
 .rcal{grid-template-columns:repeat(7,minmax(0,1fr))}
 .rcal .cd{position:relative;cursor:pointer}
-.rcal .cd.today:not(.on){box-shadow:inset 0 0 0 1.5px var(--accent)}
+.rcal .cd.today:not(.on){font-weight:700;background:rgba(255,255,255,.75)}
+.rcal .cd.rd2{border:1.5px solid var(--accent);font-weight:700}
 .rbd{position:absolute;top:-5px;right:-5px;font-style:normal;font-size:10px;min-width:14px;height:14px;line-height:14px;border-radius:7px;background:var(--ink);color:var(--bg);text-align:center}
 .rwk{font-size:12px;color:var(--muted);align-self:center}
 .rwk.on{color:var(--accent);font-weight:700}
@@ -394,6 +395,8 @@ header .sync{font-size:11px}
 .mch .mt{font-size:13px}.mch .lnk{font-size:11px}
 .rb small{white-space:nowrap}
 .rb{min-width:0}
+.rdi{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.rdi small{color:var(--muted);font-size:12px}.rdi .rv{flex-basis:100%}.rdh{font-weight:700;font-size:13px;margin:12px 0 4px}
+.rdp{margin-left:auto}.rdp+.x{margin-left:0}.rdedit{flex-basis:100%;margin-top:4px}.rdedit .row{display:flex;gap:8px;align-items:center}.rdedit .ck{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}.rdedit input[type=number]{max-width:110px}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -750,6 +753,7 @@ function inp(i,t,ph){return '<div class="f"><input type="'+t+'" id="'+i+'" place
 function ta(i,ph){return '<div class="f"><textarea id="'+i+'" placeholder="'+ph+'" aria-label="'+ph+'"></textarea></div>'}
 function chips(l,cur,k){return '<div class="chips">'+l.map(function(v){return '<button type="button" class="chip" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+(v===cur)+'">'+v+'</button>'}).join("")+'</div>'}
 var READ_GOAL=10;
+var dayE=null;
 function askDel(msg,sub,ok){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(60,55,40,.35);display:flex;align-items:center;justify-content:center;padding:24px";o.innerHTML='<div style="background:#FFFDF6;border:1.5px solid #E2E0D5;border-radius:16px;padding:20px 18px 14px;max-width:300px;width:100%;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.18)"><div style="font-weight:700;font-size:15px;color:#4A4636;word-break:keep-all"></div><div style="font-size:12px;color:#8A8672;margin-top:6px"></div><div style="display:flex;gap:8px;margin-top:16px"><button type="button" data-n style="flex:1;padding:10px;border-radius:12px;border:1.5px solid #E2E0D5;background:#fff;font:inherit;font-size:14px">취소</button><button type="button" data-y style="flex:1;padding:10px;border-radius:12px;border:0;background:#8FA98A;color:#fff;font:inherit;font-size:14px;font-weight:700">삭제</button></div></div>';var d=o.firstChild.children;d[0].textContent=msg;d[1].textContent=sub||"";o.addEventListener("click",function(e){if(e.target===o||e.target.closest("[data-n]"))o.remove();else if(e.target.closest("[data-y]")){o.remove();ok()}});document.body.appendChild(o)}
 function books(){var m={};S.dev.forEach(function(x){if(x.area!=="독서"||(!x.title&&!x.done))return;var k=x.title?"t:"+x.title:"i:"+x.id,b=m[k]||(m[k]={t:x.title||"(제목 없음)",pg:0,done:false,dd:"",rev:"",id:null,last:"",first:""});if(x.endPage>b.pg)b.pg=x.endPage;if(x.done){b.done=true;var d=x.doneDate||x.date;if(!b.dd||d>=b.dd){b.dd=d;b.rev=x.memo||x.quote||"";b.id=x.id}}if(x.date>b.last)b.last=x.date;if(!b.first||x.date<b.first)b.first=x.date});return Object.keys(m).map(function(k){return m[k]})}
 function readPanel(){
@@ -759,18 +763,21 @@ dn=B.filter(function(b){return b.done&&b.dd.indexOf(pre)===0}).sort(function(a,b
 var h='<div class="rstat"><div class="mh" style="margin:0 0 8px"><button type="button" class="btn ghost rnav" data-r="-1" aria-label="이전 달">◀</button><b>'+y+'년 '+mo+'월 완독: '+dn.length+'권</b><button type="button" class="btn ghost rnav" data-r="1" aria-label="다음 달">▶</button></div>';
 h+='<div class="bar"><i style="width:'+Math.min(100,Math.round(dn.length/READ_GOAL*100))+'%"></i></div>';
 var dc={},dim=new Date(y,mo,0).getDate(),fd=new Date(y,mo-1,1).getDay(),tk=ymd(),selK=($("gDate")&&$("gDate").value)||tk,rows=Math.ceil((fd+dim)/7),r,k;
-B.forEach(function(b){if(b.done&&b.dd)dc[b.dd]=(dc[b.dd]||0)+1});
+B.forEach(function(b){if(b.done&&b.dd)dc[b.dd]=(dc[b.dd]||0)+1});var rdy={};S.dev.forEach(function(x){if(x.area==="독서"&&!x.done&&x.date&&(x.title||x.endPage))rdy[x.date]=1});
 h+='<div class="cal sm rcal" style="margin-top:10px">'+DAYS.map(function(w){return '<div class="h">'+w+'</div>'}).join("");
 for(r=0;r<rows;r++){var sun=r*7-fd+1,ws=0;
   for(k=0;k<7;k++){var dd=new Date(y,mo-1,sun+k),key=dd.getFullYear()+"-"+pad(dd.getMonth()+1)+"-"+pad(dd.getDate()),n=dc[key]||0,dn2=sun+k;ws+=n;
     if(dn2<1||dn2>dim)h+="<div></div>";
-    else h+='<button type="button" class="cd'+(n?" on":"")+(key===tk?" today":"")+(key===selK?" sel":"")+'" data-rd="'+key+'" aria-label="'+mo+'월 '+dn2+'일 기록 날짜로 선택'+(n?' ('+n+'권 완독)':"")+'">'+dn2+(n>1?'<em class="rbd">'+n+'</em>':"")+'</button>'}
+    else h+='<button type="button" class="cd'+(n?" on":"")+(rdy[key]&&!n?" rd2":"")+(key===tk?" today":"")+(key===selK?" sel":"")+'" data-rd="'+key+'" aria-label="'+mo+'월 '+dn2+'일 기록 날짜로 선택'+(n?' ('+n+'권 완독)':rdy[key]?' (읽은 날)':"")+'">'+dn2+(n>1?'<em class="rbd">'+n+'</em>':"")+'</button>'}
   }
 h+='</div>';
-h+='<div class="chips" style="margin-top:12px"><button type="button" class="chip rt" data-rt="ing" aria-pressed="'+(rtab==="ing")+'">읽고 있는 책 ('+ing.length+')</button><button type="button" class="chip rt" data-rt="done" aria-pressed="'+(rtab==="done")+'">완독한 책 ('+dn.length+')</button></div>';
-if(rtab==="ing")h+=ing.length?'<ul class="list">'+ing.map(function(b){return '<li><button type="button" class="rb grow" data-bt="'+esc(b.t)+'" data-pg="'+b.pg+'">📖 '+esc(b.t)+(b.pg?'<small>'+b.pg+'p까지 읽음</small>':"")+'</button>'+(b.first?'<small class="rd">'+b.first.slice(5).replace("-","/")+'</small>':"")+'<button type="button" class="pill" data-fin2="'+esc(b.t)+'">완독</button><button type="button" class="x" data-dbk="'+(b.id||"x")+'" data-dt="'+(b.t==="(제목 없음)"?"":esc(b.t))+'" aria-label="삭제">🗑️</button></li>'}).join("")+'</ul>':'<p class="empty">읽고 있는 책이 없어요.</p>';
-else if(rtab==="done")h+=dn.length?'<ol class="rlist">'+dn.map(function(b){
-if(b.id&&b.id===editB)return '<li><b>📚 '+esc(b.t)+'</b><div class="row f"><input type="date" id="eDate" value="'+b.dd+'"></div><div class="f"><textarea id="eRev" aria-label="한줄 감상평">'+esc(b.rev)+'</textarea></div><div class="row f"><button type="button" class="btn" data-sbk="'+b.id+'">저장</button><button type="button" class="pill" data-cbk="1">취소</button><button type="button" class="pill" data-dbk="'+b.id+'" data-dt="'+(b.t==="(제목 없음)"?"":esc(b.t))+'">삭제</button></div></li>';
+var dayR=[],seen={};S.dev.forEach(function(x){if(x.area==="독서"&&!seen[x.id]&&(x.title||x.endPage||x.done)&&(x.date===selK||(x.done&&x.doneDate===selK))){seen[x.id]=1;dayR.push(x)}});
+var rt=(rtab==="day"&&!dayR.length)?"ing":rtab;
+h+='<div class="chips" style="margin-top:12px"><button type="button" class="chip rt" data-rt="ing" aria-pressed="'+(rt==="ing")+'">읽고 있는 책 ('+ing.length+')</button><button type="button" class="chip rt" data-rt="done" aria-pressed="'+(rt==="done")+'">완독한 책 ('+dn.length+')</button></div>';
+if(rt==="day"){h+='<div class="rday"><div class="rdh">📅 '+selK.slice(5).replace("-","/")+' 독서 기록</div><ul class="list">'+dayR.map(function(x){var fin=x.done&&(x.doneDate||x.date)===selK,pp=(x.startPage||x.endPage)?(x.startPage?x.startPage+"p ":"")+"~ "+(x.endPage?x.endPage+"p":""):"";var ed=(dayE===x.id);return '<li class="rdi"><b>📖 '+esc(x.title||"(제목 없음)")+'</b>'+(pp?'<small>'+pp+'</small>':"")+(fin?'<span class="badge">완독</span>':"")+'<button type="button" class="x rdp" data-dye="'+x.id+'" aria-label="수정">✏️</button><button type="button" class="x" data-dyx="'+x.id+'" aria-label="삭제">×</button>'+(!ed&&fin&&(x.memo||x.quote)?'<span class="rv">'+esc(x.memo||x.quote)+'</span>':"")+(ed?'<div class="rdedit"><div class="row f"><input type="number" inputmode="numeric" id="dyP" min="0" placeholder="끝 p" value="'+(x.endPage||"")+'" aria-label="끝 페이지"><label class="ck"><input type="checkbox" id="dyD"'+(x.done?" checked":"")+'> 완독했어요</label></div><div class="f"><input type="text" id="dyR" placeholder="한 줄 감상" value="'+esc(x.memo||x.quote||"")+'" aria-label="한 줄 감상"></div><div class="row f"><button type="button" class="btn" data-dys="'+x.id+'">저장</button><button type="button" class="pill" data-dyc="1">취소</button></div></div>':"")+'</li>'}).join("")+'</ul></div>'}
+else if(rt==="ing")h+=ing.length?'<ul class="list">'+ing.map(function(b){return '<li><button type="button" class="rb grow" data-bt="'+esc(b.t)+'" data-pg="'+b.pg+'">📖 '+esc(b.t)+(b.pg?'<small>'+b.pg+'p까지 읽음</small>':"")+'</button>'+(b.first?'<small class="rd">'+b.first.slice(5).replace("-","/")+'</small>':"")+'<button type="button" class="pill" data-fin2="'+esc(b.t)+'">완독</button><button type="button" class="x" data-dbk="'+(b.id||"x")+'" data-dt="'+(b.t==="(제목 없음)"?"":esc(b.t))+'" aria-label="삭제">🗑️</button></li>'}).join("")+'</ul>':'<p class="empty">읽고 있는 책이 없어요.</p>';
+else if(rt==="done")h+=dn.length?'<ol class="rlist">'+dn.map(function(b){
+if(b.id&&b.id===editB)return '<li><div class="f"><input type="text" id="eTitle" value="'+(b.t==="(제목 없음)"?"":esc(b.t))+'" placeholder="책 제목" aria-label="책 제목"></div><div class="row f"><input type="date" id="eDate" value="'+b.dd+'"></div><div class="f"><textarea id="eRev" aria-label="한줄 감상평">'+esc(b.rev)+'</textarea></div><div class="row f"><button type="button" class="btn" data-sbk="'+b.id+'">저장</button><button type="button" class="pill" data-cbk="1">취소</button><button type="button" class="pill" data-dbk="'+b.id+'" data-dt="'+(b.t==="(제목 없음)"?"":esc(b.t))+'">삭제</button></div></li>';
 return '<li><b>📚 '+esc(b.t)+'</b> · '+b.dd.slice(5).replace("-","/")+(b.id?' <button type="button" class="x" data-ebk="'+b.id+'" aria-label="수정">✏️</button><button type="button" class="x" data-dbk="'+b.id+'" data-dt="'+(b.t==="(제목 없음)"?"":esc(b.t))+'" aria-label="삭제">🗑️</button>':"")+(b.rev?'<span class="rv">'+esc(b.rev)+'</span>':"")+'</li>'}).join("")+'</ol>':'<p class="empty">이 달에 완독한 책이 없어요.</p>';
 return h+'</div>'}
 $("gList").addEventListener("click",function(){if(A==="영어"&&$("gBody").querySelector("[data-ek]")){D.engDay=null;renderForm()}});
@@ -860,12 +867,16 @@ if(r=t.closest(".fnav")){FM.setMonth(FM.getMonth()+(+r.dataset.f));renderForm();
 if(r=t.closest(".rt")){rtab=(rtab===r.dataset.rt)?"":r.dataset.rt;editB=null;renderForm();return}
 if(r=t.closest(".rb")){$("gTitle").value=r.dataset.bt;$("gP1").value=r.dataset.pg>0?r.dataset.pg:"";selBook=r.dataset.bt;syncDel();$("gTitle").focus();return}
 if(r=t.closest("[data-fin2]")){var L=null,bt=r.dataset.fin2;S.dev.forEach(function(x){if(x.area==="독서"&&x.title===bt&&!x.done&&(!L||x.date>=L.date))L=x});if(L){L.done=true;L.doneDate=$("gDate").value||ymd()}all();renderForm();return}
+if(r=t.closest("[data-dyx]")){var xid=r.dataset.dyx,xr=S.dev.filter(function(x){return x.id===xid})[0];if(xr)askDel("'"+(xr.title||"이 책")+"' 이 날 기록 삭제할까요?","이 기록 한 건만 지워져요",function(){S.dev=S.dev.filter(function(x){return x.id!==xid});dayE=null;all();renderForm()});return}
+if(r=t.closest("[data-dye]")){dayE=(dayE===r.dataset.dye)?null:r.dataset.dye;renderForm();return}
+if(r=t.closest("[data-dyc]")){dayE=null;renderForm();return}
+if(r=t.closest("[data-dys]")){var sid=r.dataset.dys,sd=$("gDate").value||ymd();S.dev.forEach(function(x){if(x.id===sid){var v=parseInt($("dyP").value,10);if(!isNaN(v)&&v>=0)x.endPage=v;var dn3=$("dyD").checked,rv2=$("dyR").value.trim();x.done=dn3;if(dn3){x.doneDate=x.doneDate||sd;x.memo=rv2;x.quote=""}else{delete x.doneDate;x.memo=rv2}}});dayE=null;all();renderForm();return}
 if(r=t.closest("[data-dbk]")){var dt=r.dataset.dt,di=r.dataset.dbk;askDel((dt?"'"+dt+"'":"이 책")+" 삭제할까요?","이 책의 독서 기록이 모두 지워져요",function(){S.dev=S.dev.filter(function(x){return !(x.area==="독서"&&(dt?x.title===dt:x.id===di))});editB=null;selBook=null;all();renderForm()});return}
 if(r=t.closest("[data-ebk]")){editB=r.dataset.ebk;renderForm();return}
-if(r=t.closest("[data-sbk]")){S.dev.forEach(function(x){if(x.id===r.dataset.sbk){x.memo=$("eRev").value.trim();x.quote="";x.doneDate=$("eDate").value||x.doneDate}});editB=null;all();renderForm();return}
+if(r=t.closest("[data-sbk]")){var nt=($("eTitle")?$("eTitle").value.trim():""),ot=null;S.dev.forEach(function(x){if(x.id===r.dataset.sbk)ot=x.title||""});if(nt&&ot!==null&&nt!==ot){S.dev.forEach(function(x){if(x.area==="독서"&&(x.title||"")===ot)x.title=nt});if(selBook===ot)selBook=nt}S.dev.forEach(function(x){if(x.id===r.dataset.sbk){x.memo=$("eRev").value.trim();x.quote="";x.doneDate=$("eDate").value||x.doneDate}});editB=null;all();renderForm();return}
 if(t.closest("[data-cbk]")){editB=null;renderForm();return}
 if(r=t.closest(".enav")){EM.setMonth(EM.getMonth()+(+r.dataset.e));edate=null;renderForm();renderDev();return}
-if(r=t.closest("[data-rd]")){var rv=r.dataset.rd,rc=$("gDate").value||ymd();$("gDate").value=(rc===rv&&rv!==ymd())?ymd():rv;renderForm();renderDev();return}
+if(r=t.closest("[data-rd]")){var rv=r.dataset.rd,rc=$("gDate").value||ymd();$("gDate").value=(rc===rv&&rv!==ymd())?ymd():rv;var nd=$("gDate").value,has=S.dev.some(function(x){return x.area==="독서"&&(x.title||x.endPage||x.done)&&(x.date===nd||(x.done&&x.doneDate===nd))});if(has)rtab="day";else if(rtab==="day"||!rtab)rtab="ing";editB=null;dayE=null;renderForm();renderDev();return}
 if(r=t.closest("[data-ed]")){edate=(edate===r.dataset.ed)?null:r.dataset.ed;$("gDate").value=edate||ymd();D.engDay=null;renderForm();renderDev();return}
 if(t.closest("[data-edclose]")){edate=null;$("gDate").value=ymd();D.engDay=null;renderForm();renderDev();return}
 var eb=t.closest("[data-ek]");if(eb){engToggle(eb.dataset.ek);return}
@@ -915,6 +926,7 @@ function renderDevBody(){
 var t=ymd(),day=$("gDate").value||t,items=S.dev.slice().reverse().sort(byDate).filter(function(x){return x.area===A&&x.date===day&&(!only||x.date===t)});
 var emp=day===t?"오늘 "+A+" 기록이 아직 없어요.":parseInt(day.slice(5,7),10)+"월 "+parseInt(day.slice(8),10)+"일 "+A+" 기록이 없어요.";
 var fc=A==="운동"?fitCard(day):"";
+if(A==="독서"){$("gList").innerHTML="";return}
 $("gList").innerHTML=fc+(items.length?items.map(card).join(""):((A==="영어"&&edate)||fc)?"":'<p class="empty">'+emp+"</p>")}
 $("gList").addEventListener("click",function(e){var t=e.target,k=t.dataset.del,f=t.dataset.fin,hh=t.dataset.hot,ed=t.dataset.devedit,sv=t.dataset.devsave;
 if(t.dataset.fitdel){delete S.fit[t.dataset.fitdel];D.fitDay=null;all();renderForm();return}
