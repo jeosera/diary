@@ -688,7 +688,7 @@ function renderTodoBody(){
     $("todoWeek").hidden=true;$("todoWeek").innerHTML="";
     if(!tItems.length){$("todoList").innerHTML='<p class="empty">오늘 to-do가 없어요.</p>';return}
     var tRows=tItems.map(function(x,i){
-      if(x.id===editId)return '<li><input type="text" id="editIn" value="'+esc(x.text)+'" aria-label="to-do 수정"><input type="date" id="editDate" value="'+x.date+'" aria-label="날짜" style="width:128px;flex:none"><button class="btn" data-save="'+x.id+'" style="flex:none;padding:7px 12px">저장</button><button class="x" data-cancel="1" aria-label="취소">×</button></li>';
+      if(x.id===editId)return '<li><input type="text" id="editIn" value="'+esc(x.text)+'" aria-label="to-do 수정" style="flex:1;min-width:0"><button class="btn" data-save="'+x.id+'" style="flex:none;padding:7px 12px">저장</button><button class="x" data-cancel="1" aria-label="취소">×</button></li>';
       return '<li class="'+(x.done?"done":"")+'"><button type="button" class="cb'+(x.done?" on":"")+'" role="checkbox" aria-checked="'+(x.done?"true":"false")+'" data-id="'+x.id+'" aria-label="완료">'+String.fromCharCode(97+i%26)+'</button><span class="grow">'+esc(x.text)+'</span><button class="x" data-edit="'+x.id+'" aria-label="수정">✏️</button><button class="x" data-del="'+x.id+'" aria-label="삭제">×</button></li>';
     }).join("");
     $("todoList").innerHTML='<ul class="list">'+tRows+'</ul>';
@@ -714,7 +714,7 @@ function renderTodoBody(){
     var hasEdit=arr.some(function(x){return x.id===editId});
     var isOpen=true;
     var rows=arr.map(function(x,i){
-      if(x.id===editId)return '<li><input type="text" id="editIn" value="'+esc(x.text)+'" aria-label="to-do 수정"><input type="date" id="editDate" value="'+x.date+'" aria-label="날짜" style="width:128px;flex:none"><button class="btn" data-save="'+x.id+'" style="flex:none;padding:7px 12px">저장</button><button class="x" data-cancel="1" aria-label="취소">×</button></li>';
+      if(x.id===editId)return '<li><input type="text" id="editIn" value="'+esc(x.text)+'" aria-label="to-do 수정" style="flex:1;min-width:0"><button class="btn" data-save="'+x.id+'" style="flex:none;padding:7px 12px">저장</button><button class="x" data-cancel="1" aria-label="취소">×</button></li>';
       return '<li class="'+(x.done?"done":"")+'"><button type="button" class="cb'+(x.done?" on":"")+'" role="checkbox" aria-checked="'+(x.done?"true":"false")+'" data-id="'+x.id+'" aria-label="완료">'+String.fromCharCode(97+i%26)+'</button><span class="grow">'+esc(x.text)+'</span><button class="x" data-edit="'+x.id+'" aria-label="수정">✏️</button><button class="x" data-del="'+x.id+'" aria-label="삭제">×</button></li>';
     }).join("");
     return '<div class="tgrp'+(d===t?" is-today":"")+'" id="tg-'+d+'"><div class="tgh static"><span>'+grpTitle(d,t)+'</span><span class="tgm">'+dn+'/'+arr.length+' 완료</span></div><ul class="list"'+(isOpen?"":" hidden")+'>'+rows+'</ul></div>';
@@ -750,7 +750,7 @@ if(c.dataset.save)saveEdit();
 if(c.dataset.cancel){editId=null;renderTodo()}}
 $("todoList").addEventListener("click",todoClick);$("todoWeek").addEventListener("click",todoClick);
 $("todoList").addEventListener("keydown",function(e){if(e.target.id!=="editIn")return;if(e.key==="Enter")saveEdit();if(e.key==="Escape"){editId=null;renderTodo()}});
-function saveEdit(){var v=$("editIn").value.trim();if(!v)return;S.todos.forEach(function(x){if(x.id===editId){x.text=v;x.date=$("editDate").value||x.date;selDay=x.date;setWeekFor(x.date)}});editId=null;all()}
+function saveEdit(){var v=$("editIn").value.trim();if(!v)return;S.todos.forEach(function(x){if(x.id===editId){x.text=v;selDay=x.date;setWeekFor(x.date)}});editId=null;all()}
 
 var SUBS={"영어":["말해보카","캘리쌤","그래머인유즈","임계점","영어일기","기타"],"독서":["독서"],"재테크":["재테크"],"운동":["유산소","근력","홈트","러닝","마사지","컨디션"]};
 var TAGPH={"모닝 루틴":"오늘 모닝 루틴으로 들은 경제·시장 이슈 한 줄","뉴스레터":"뉴스레터에서 기억에 남은 키워드나 인사이트","유튜브":"영상 제목이나 배운 점 한 줄 메모","책":"책 제목과 인상 깊었던 내용 한 줄"},TAGS=["모닝 루틴","뉴스레터","유튜브","책"],A="영어",sel={sub:"말해보카",tag:TAGS[0],done:false,hot:false},D={},IDS=["gTitle","gRegion","gQuote","gMemo","gP1","gP2","gReview","gW","gMb","gMl","gMd"],RM=new Date(),rtab="",editB=null;RM.setDate(1);
