@@ -403,6 +403,7 @@ header .sync{font-size:11px}
 .fday .fh b{white-space:nowrap;font-size:13px}.fday .fw{white-space:nowrap;font-size:13px}.fday .fh .x,.fday .fwk .x{padding:2px 5px;min-width:0}.fday .fhr{flex-shrink:0;gap:0}.fdiet span{white-space:nowrap}
 .fday button.fw,.fday button.fdiet{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;border-radius:8px;text-align:left;-webkit-tap-highlight-color:transparent}.fday button.fw{font-weight:700;font-size:13px;padding:2px 6px;margin-right:0}.fday button.fdiet{display:flex;width:100%;padding:6px 4px;border-top:1px dashed var(--line);border-radius:0}.fday button.fw:hover,.fday button.fw:active,.fday button.fdiet:hover,.fday button.fdiet:active{background:rgba(143,169,138,.22)}
 .fday .fwk{flex-wrap:wrap;gap:0}.fday .fwr{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;font:inherit;color:inherit;background:transparent;border:0;border-radius:8px;text-align:left;padding:4px 6px;cursor:pointer;-webkit-tap-highlight-color:transparent}.fday .fwr:hover,.fday .fwr:active,.fday .fwr.open{background:rgba(143,169,138,.22)}.fday .fwr .fwm{margin:0}
+.rstat.fit .cd.rd2{border:1.5px solid var(--accent);font-weight:700}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -751,12 +752,12 @@ $("todoList").addEventListener("click",todoClick);$("todoWeek").addEventListener
 $("todoList").addEventListener("keydown",function(e){if(e.target.id!=="editIn")return;if(e.key==="Enter")saveEdit();if(e.key==="Escape"){editId=null;renderTodo()}});
 function saveEdit(){var v=$("editIn").value.trim();if(!v)return;S.todos.forEach(function(x){if(x.id===editId){x.text=v;x.date=$("editDate").value||x.date;selDay=x.date;setWeekFor(x.date)}});editId=null;all()}
 
-var SUBS={"영어":["말해보카","캘리쌤","그래머인유즈","임계점","영어일기","기타"],"독서":["독서"],"재테크":["재테크"],"운동":["유산소","근력","홈트","러닝","마사지"]};
+var SUBS={"영어":["말해보카","캘리쌤","그래머인유즈","임계점","영어일기","기타"],"독서":["독서"],"재테크":["재테크"],"운동":["유산소","근력","홈트","러닝","마사지","컨디션"]};
 var TAGPH={"모닝 루틴":"오늘 모닝 루틴으로 들은 경제·시장 이슈 한 줄","뉴스레터":"뉴스레터에서 기억에 남은 키워드나 인사이트","유튜브":"영상 제목이나 배운 점 한 줄 메모","책":"책 제목과 인상 깊었던 내용 한 줄"},TAGS=["모닝 루틴","뉴스레터","유튜브","책"],A="영어",sel={sub:"말해보카",tag:TAGS[0],done:false,hot:false},D={},IDS=["gTitle","gRegion","gQuote","gMemo","gP1","gP2","gReview","gW","gMb","gMl","gMd"],RM=new Date(),rtab="",editB=null;RM.setDate(1);
 var selBook=null,fitOpen=false,workOpen=false,EM=new Date(),edate=null,FM=new Date();EM.setDate(1);FM.setDate(1);
 var PCLIP='<svg class="pclip" viewBox="0 0 18 32" aria-hidden="true"><path d="M4 22V8a5 5 0 0 1 10 0v16a3 3 0 0 1-6 0V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function inp(i,t,ph){return '<div class="f"><input type="'+t+'" id="'+i+'" placeholder="'+ph+'" aria-label="'+ph+'"></div>'}
-function ta(i,ph){return '<div class="f"><textarea id="'+i+'" placeholder="'+ph+'" aria-label="'+ph+'"></textarea></div>'}
+function ta(i,ph){return '<div class="f"><textarea id="'+i+'" placeholder="'+ph+'" aria-label="'+(ph||"메모")+'"></textarea></div>'}
 function chips(l,cur,k){return '<div class="chips">'+l.map(function(v){return '<button type="button" class="chip" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+(v===cur)+'">'+v+'</button>'}).join("")+'</div>'}
 var READ_GOAL=10;
 var dayE=null;
@@ -842,12 +843,12 @@ if(edate&&edate.indexOf(pre)===0){
 return h+'</div>'}
 function fitPanel(){
 var y=FM.getFullYear(),mo=FM.getMonth()+1,pre=y+"-"+pad(mo),dim=new Date(y,mo,0).getDate(),first=new Date(y,mo-1,1).getDay(),now=new Date(),days={},i,h="";
-S.dev.forEach(function(x){if(x.area==="운동"&&x.date.indexOf(pre)===0)days[+x.date.slice(8)]=1});
+var cdn={};S.dev.forEach(function(x){if(x.area==="운동"&&x.date.indexOf(pre)===0){if(x.sub==="컨디션")cdn[+x.date.slice(8)]=1;else days[+x.date.slice(8)]=1}});
 var nd=Object.keys(days).length,ym=y*12+mo,nym=now.getFullYear()*12+now.getMonth()+1,el=ym<nym?dim:ym===nym?now.getDate():0,sk=$("gDate").value||ymd();
 h='<div class="rstat fit"><div class="mh"><button type="button" class="btn ghost fnav" data-f="-1" aria-label="이전 달">◀</button><b>'+y+'년 '+mo+'월 운동 리포트</b><button type="button" class="btn ghost fnav" data-f="1" aria-label="다음 달">▶</button></div>';
 h+='<div class="cal sm">'+DAYS.map(function(w){return '<div class="h">'+w+'</div>'}).join("");
 for(i=0;i<first;i++)h+="<div></div>";
-for(i=1;i<=dim;i++){var dk=pre+"-"+pad(i);h+='<button type="button" class="cd'+(days[i]?" on":"")+(dk===sk?" sel":"")+'" data-rd="'+dk+'" aria-label="'+mo+'월 '+i+'일 기록 날짜로 선택">'+i+'</button>'}
+for(i=1;i<=dim;i++){var dk=pre+"-"+pad(i);h+='<button type="button" class="cd'+(days[i]?" on":(cdn[i]?" rd2":""))+(dk===sk?" sel":"")+'" data-rd="'+dk+'" aria-label="'+mo+'월 '+i+'일 기록 날짜로 선택">'+i+'</button>'}
 h+='</div>';
 if(sk.indexOf(pre)===0){var wl=S.dev.filter(function(x){return x.area==="운동"&&x.date===sk}),ff=(S.fit||{})[sk]||null;
   if(wl.length||ff){
@@ -875,7 +876,7 @@ if(A==="영어"){var ed=engDay();if(!(engCur&&engRec(ed,engCur)))engCur=engPick(
 if(A==="독서"){h=readPanel()+inp("gTitle","text","책 이름")+'<div class="row f"><input type="number" id="gP1" min="1" placeholder="시작 p" aria-label="시작 페이지"><b>~</b><input type="number" id="gP2" min="1" placeholder="끝 p" aria-label="끝 페이지"></div><div class="row" style="margin-top:10px;gap:16px"><label class="chk" style="margin:0"><input type="checkbox" id="gHot"'+(sel.hot?" checked":"")+'> 과몰입중입니다</label><label class="chk" style="margin:0"><input type="checkbox" id="gDone"'+(sel.done?" checked":"")+'> 완독했어요</label></div>'+(sel.done?ta("gReview","완독 한줄 감상평 (선택)"):"")}
 else{if(A==="재테크")h=chips(TAGS,sel.tag,"tag");
 if(A==="영어")h=engPanel()+h+ta("gQuote",engCur?engCur+" 메모 (공부한 내용)":"태그를 선택하고 공부한 내용을 적어요");
-if(A!=="영어")h+=ta("gMemo",A==="영어"?"오늘 배운 표현 or 헷갈린 점":A==="운동"?"루틴·컨디션 메모 (예: 상체 30분, 컨디션 좋음)":A==="재테크"?(TAGPH[sel.tag]||"공부 내용 메모: 핵심 키워드나 요약 한 줄"):"공부 내용 메모: 핵심 키워드나 요약 한 줄");if(A==="운동")h=fitPanel()+fitFields()+'<button type="button" class="fitbar" id="workTog" aria-expanded="'+workOpen+'">'+(workOpen?"▲":"▼")+' 운동 · 컨디션 기록하기</button>'+(workOpen?h:"")}
+if(A!=="영어")h+=ta("gMemo",A==="영어"?"오늘 배운 표현 or 헷갈린 점":A==="운동"?"":A==="재테크"?(TAGPH[sel.tag]||"공부 내용 메모: 핵심 키워드나 요약 한 줄"):"공부 내용 메모: 핵심 키워드나 요약 한 줄");if(A==="운동")h=fitPanel()+fitFields()+'<button type="button" class="fitbar" id="workTog" aria-expanded="'+workOpen+'">'+(workOpen?"▲":"▼")+' 운동 · 컨디션 기록하기</button>'+(workOpen?h:"")}
 $("gBody").innerHTML=h;
 IDS.forEach(function(i){if($(i)&&D[i])$(i).value=D[i]});syncDel();eqSoon()}
 function syncDel(){var b=$("gDelBook");if(!b)return;var t=$("gTitle");b.hidden=!(A==="독서"&&selBook&&t&&t.value.trim()===selBook)}
